@@ -28,12 +28,14 @@ partial class MainForm
     /// </summary>
     private void InitializeComponent()
     {
+        this.components = new System.ComponentModel.Container();
         this.pnlInfo = new System.Windows.Forms.Panel();
         this.lblScore = new System.Windows.Forms.Label();
         this.lblHighScore = new System.Windows.Forms.Label();
         this.lblLevel = new System.Windows.Forms.Label();
         this.btnNewGame = new System.Windows.Forms.Button();
         this.pnlGame = new FlappyBird.Controls.GamePanel();
+        this.tmrGame = new System.Windows.Forms.Timer(this.components);
         this.pnlInfo.SuspendLayout();
         this.SuspendLayout();
         //
@@ -90,6 +92,7 @@ partial class MainForm
         this.btnNewGame.TabStop = false;
         this.btnNewGame.Text = "Yeni Oyun (R)";
         this.btnNewGame.UseVisualStyleBackColor = true;
+        this.btnNewGame.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnNewGame_PreviewKeyDown);
         //
         // pnlGame
         //
@@ -100,6 +103,12 @@ partial class MainForm
         this.pnlGame.Size = new System.Drawing.Size(420, 640);
         this.pnlGame.TabIndex = 1;
         this.pnlGame.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlGame_Paint);
+        this.pnlGame.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pnlGame_MouseDown);
+        //
+        // tmrGame
+        //
+        this.tmrGame.Interval = 20;
+        this.tmrGame.Tick += new System.EventHandler(this.tmrGame_Tick);
         //
         // MainForm
         //
@@ -109,10 +118,12 @@ partial class MainForm
         this.Controls.Add(this.pnlGame);
         this.Controls.Add(this.pnlInfo);
         this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+        this.KeyPreview = true;
         this.MaximizeBox = false;
         this.Name = "MainForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
         this.Text = "Flappy Bird - YMH219";
+        this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MainForm_KeyDown);
         this.pnlInfo.ResumeLayout(false);
         this.pnlInfo.PerformLayout();
         this.ResumeLayout(false);
@@ -126,4 +137,5 @@ partial class MainForm
     private System.Windows.Forms.Label lblLevel;
     private System.Windows.Forms.Button btnNewGame;
     private FlappyBird.Controls.GamePanel pnlGame;
+    private System.Windows.Forms.Timer tmrGame;
 }

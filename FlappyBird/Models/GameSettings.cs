@@ -6,6 +6,10 @@ namespace FlappyBird.Models;
 /// </summary>
 public static class GameSettings
 {
+    // Oyun dünyasının mantıksal boyutu (çizim, panelin gerçek boyutuna ölçeklenir)
+    public const int WorldWidth = 420;
+    public const int WorldHeight = 640;
+
     // Oyun döngüsü
     public const int TimerIntervalMs = 20;      // ~50 kare/saniye
 
