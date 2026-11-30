@@ -92,7 +92,8 @@ partial class MainForm
         this.btnNewGame.TabStop = false;
         this.btnNewGame.Text = "Yeni Oyun (R)";
         this.btnNewGame.UseVisualStyleBackColor = true;
-        this.btnNewGame.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnNewGame_PreviewKeyDown);
+        this.btnNewGame.Click += new System.EventHandler(this.btnNewGame_Click);
+        this.btnNewGame.PreviewKeyDown +=new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnNewGame_PreviewKeyDown);
         //
         // pnlGame
         //

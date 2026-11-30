@@ -68,6 +68,21 @@ public partial class MainForm : Form
             e.Handled = true;
             e.SuppressKeyPress = true;
         }
+        else if (e.KeyCode == Keys.R)
+        {
+            StartNewGame();
+        }
+    }
+
+    private void btnNewGame_Click(object? sender, EventArgs e)
+    {
+        StartNewGame();
+    }
+
+    /// <summary>Oyunu sıfırlar; Timer, StateChanged olayı üzerinden yeniden başlatılır.</summary>
+    private void StartNewGame()
+    {
+        _game.Reset();
     }
 
     /// <summary>
@@ -150,6 +165,8 @@ public partial class MainForm : Form
 
         DrawCenteredText(g, "GAME OVER", TitleFont, 190);
         DrawCenteredText(g, $"Skor: {_game.Score}", MessageFont, 250);
+        DrawCenteredText(g, "Yeniden başlamak için R", MessageFont, 300);
+        DrawCenteredText(g, "veya \"Yeni Oyun\" butonu", MessageFont, 325);
     }
 
     /// <summary>Metni yatayda ortalayarak gölgeli şekilde çizer.</summary>
