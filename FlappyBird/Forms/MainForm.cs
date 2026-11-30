@@ -16,6 +16,7 @@ public partial class MainForm : Form
         InitializeComponent();
 
         _game.StateChanged += Game_StateChanged;
+        _game.ScoreChanged += Game_ScoreChanged;
 
         tmrGame.Interval = GameSettings.TimerIntervalMs;
         tmrGame.Start();
@@ -34,7 +35,22 @@ public partial class MainForm : Form
 
     private void Game_StateChanged(object? sender, EventArgs e)
     {
+        if (_game.State == GameState.GameOver)
+        {
+            // Föy: çarpışmada oyun durmalı -> oyun döngüsünü durdur
+            tmrGame.Stop();
+        }
+        else if (!tmrGame.Enabled)
+        {
+            tmrGame.Start();
+        }
+
         pnlGame.Invalidate();
+    }
+
+    private void Game_ScoreChanged(object? sender, EventArgs e)
+    {
+        lblScore.Text = $"Skor: {_game.Score}";
     }
 
     #endregion
@@ -109,11 +125,31 @@ public partial class MainForm : Form
     /// <summary>Oyun durumuna göre ekranın üstüne bilgi yazıları çizer.</summary>
     private void DrawOverlay(Graphics g)
     {
-        if (_game.State == GameState.Ready)
+        switch (_game.State)
         {
-            DrawCenteredText(g, "Flappy Bird", TitleFont, 90);
-            DrawCenteredText(g, "Başlamak için SPACE / ↑ / tıkla", MessageFont, 150);
+            case GameState.Ready:
+                DrawCenteredText(g, "Flappy Bird", TitleFont, 90);
+                DrawCenteredText(g, "Başlamak için SPACE / ↑ / tıkla", MessageFont, 150);
+                break;
+
+            case GameState.Running:
+                DrawCenteredText(g, _game.Score.ToString(), TitleFont, 20);
+                break;
+
+            case GameState.GameOver:
+                DrawGameOverBox(g);
+                break;
         }
+    }
+
+    private void DrawGameOverBox(Graphics g)
+    {
+        using var shade = new SolidBrush(Color.FromArgb(160, 0, 0, 0));
+        g.FillRectangle(shade, 40, 170, _game.Width - 80, 200);
+        g.DrawRectangle(Pens.White, 40, 170, _game.Width - 80, 200);
+
+        DrawCenteredText(g, "GAME OVER", TitleFont, 190);
+        DrawCenteredText(g, $"Skor: {_game.Score}", MessageFont, 250);
     }
 
     /// <summary>Metni yatayda ortalayarak gölgeli şekilde çizer.</summary>

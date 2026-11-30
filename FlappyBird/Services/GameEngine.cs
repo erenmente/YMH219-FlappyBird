@@ -19,9 +19,13 @@ public class GameEngine
     public IReadOnlyList<PipePair> Pipes => _pipes;
     public GameState State { get; private set; }
     public float Speed { get; private set; }
+    public int Score { get; private set; }
 
     /// <summary>Oyun durumu (Ready / Running / GameOver) değiştiğinde tetiklenir.</summary>
     public event EventHandler? StateChanged;
+
+    /// <summary>Skor değiştiğinde tetiklenir.</summary>
+    public event EventHandler? ScoreChanged;
 
     public GameEngine()
     {
@@ -34,7 +38,9 @@ public class GameEngine
     {
         Bird.Reset();
         Speed = GameSettings.StartSpeed;
+        Score = 0;
         CreatePipes();
+        ScoreChanged?.Invoke(this, EventArgs.Empty);
         ChangeState(GameState.Ready);
     }
 
@@ -68,6 +74,34 @@ public class GameEngine
 
         Bird.ApplyGravity(GameSettings.Gravity, GameSettings.MaxFallSpeed);
         MovePipes();
+        CheckScore();
+        CheckCollisions();
+    }
+
+    /// <summary>Kuş bir engelin sağ kenarını geçtiğinde skor bir artar (her engel bir kez).</summary>
+    private void CheckScore()
+    {
+        foreach (PipePair pipe in _pipes)
+        {
+            if (!pipe.IsPassed && pipe.Right < Bird.X)
+            {
+                pipe.IsPassed = true;
+                Score++;
+                ScoreChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    /// <summary>Kuş zemine veya herhangi bir boruya çarptıysa oyun biter.</summary>
+    private void CheckCollisions()
+    {
+        bool hitGround = Bird.HitBox.Bottom >= GroundY;
+        bool hitPipe = _pipes.Any(pipe => pipe.CollidesWith(Bird));
+
+        if (hitGround || hitPipe)
+        {
+            ChangeState(GameState.GameOver);
+        }
     }
 
     private void CreatePipes()
