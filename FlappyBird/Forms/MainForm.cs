@@ -51,6 +51,7 @@ public partial class MainForm : Form
     private void Game_ScoreChanged(object? sender, EventArgs e)
     {
         lblScore.Text = $"Skor: {_game.Score}";
+        lblLevel.Text = $"Seviye: {_game.Level}  |  Hız: {_game.Speed:0.0}";
     }
 
     #endregion

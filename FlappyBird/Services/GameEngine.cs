@@ -20,6 +20,7 @@ public class GameEngine
     public GameState State { get; private set; }
     public float Speed { get; private set; }
     public int Score { get; private set; }
+    public int Level { get; private set; }
 
     /// <summary>Oyun durumu (Ready / Running / GameOver) değiştiğinde tetiklenir.</summary>
     public event EventHandler? StateChanged;
@@ -39,6 +40,7 @@ public class GameEngine
         Bird.Reset();
         Speed = GameSettings.StartSpeed;
         Score = 0;
+        Level = 1;
         CreatePipes();
         ScoreChanged?.Invoke(this, EventArgs.Empty);
         ChangeState(GameState.Ready);
@@ -87,9 +89,21 @@ public class GameEngine
             {
                 pipe.IsPassed = true;
                 Score++;
+                UpdateLevel();
                 ScoreChanged?.Invoke(this, EventArgs.Empty);
             }
         }
+    }
+
+    /// <summary>
+    /// Her PointsPerLevel puanda bir seviye atlanır ve engellerin hızı artar (üst sınır: MaxSpeed).
+    /// </summary>
+    private void UpdateLevel()
+    {
+        Level = Score / GameSettings.PointsPerLevel + 1;
+        Speed = Math.Min(
+            GameSettings.StartSpeed + (Level - 1) * GameSettings.SpeedIncrement,
+            GameSettings.MaxSpeed);
     }
 
     /// <summary>Kuş zemine veya herhangi bir boruya çarptıysa oyun biter.</summary>
