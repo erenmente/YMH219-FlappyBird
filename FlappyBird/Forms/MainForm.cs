@@ -10,6 +10,10 @@ public partial class MainForm : Form
     private static readonly Font MessageFont = new("Segoe UI", 13, FontStyle.Bold);
 
     private readonly GameEngine _game = new();
+    private readonly HighScoreService _highScoreService = new();
+
+    private int _highScore;
+    private bool _isNewHighScore;
 
     public MainForm()
     {
@@ -17,6 +21,9 @@ public partial class MainForm : Form
 
         _game.StateChanged += Game_StateChanged;
         _game.ScoreChanged += Game_ScoreChanged;
+
+        _highScore = _highScoreService.Load();
+        lblHighScore.Text = $"En Yüksek: {_highScore}";
 
         tmrGame.Interval = GameSettings.TimerIntervalMs;
         tmrGame.Start();
@@ -39,13 +46,45 @@ public partial class MainForm : Form
         {
             // Föy: çarpışmada oyun durmalı -> oyun döngüsünü durdur
             tmrGame.Stop();
+            SaveHighScoreIfNeeded();
         }
-        else if (!tmrGame.Enabled)
+        else
         {
-            tmrGame.Start();
+            if (_game.State == GameState.Ready)
+            {
+                _isNewHighScore = false;
+            }
+
+            if (!tmrGame.Enabled)
+            {
+                tmrGame.Start();
+            }
         }
 
         pnlGame.Invalidate();
+    }
+
+    /// <summary>Skor rekoru geçtiyse en yüksek skoru günceller ve dosyaya kaydeder.</summary>
+    private void SaveHighScoreIfNeeded()
+    {
+        if (_game.Score <= _highScore)
+        {
+            return;
+        }
+
+        _highScore = _game.Score;
+        _isNewHighScore = true;
+        lblHighScore.Text = $"En Yüksek: {_highScore}";
+
+        try
+        {
+            _highScoreService.Save(_highScore);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show($"En yüksek skor dosyaya kaydedilemedi.\n\nAyrıntı: {ex.Message}",
+                "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void Game_ScoreChanged(object? sender, EventArgs e)
@@ -165,18 +204,24 @@ public partial class MainForm : Form
         g.DrawRectangle(Pens.White, 40, 170, _game.Width - 80, 200);
 
         DrawCenteredText(g, "GAME OVER", TitleFont, 190);
-        DrawCenteredText(g, $"Skor: {_game.Score}", MessageFont, 250);
-        DrawCenteredText(g, "Yeniden başlamak için R", MessageFont, 300);
-        DrawCenteredText(g, "veya \"Yeni Oyun\" butonu", MessageFont, 325);
+        DrawCenteredText(g, $"Skor: {_game.Score}", MessageFont, 245);
+
+        if (_isNewHighScore)
+        {
+            DrawCenteredText(g, "★ Yeni rekor! ★", MessageFont, 272, Brushes.Gold);
+        }
+
+        DrawCenteredText(g, "Yeniden başlamak için R", MessageFont, 305);
+        DrawCenteredText(g, "veya \"Yeni Oyun\" butonu", MessageFont, 330);
     }
 
-    /// <summary>Metni yatayda ortalayarak gölgeli şekilde çizer.</summary>
-    private void DrawCenteredText(Graphics g, string text, Font font, float y)
+    /// <summary>Metni yatayda ortalayarak gölgeli şekilde çizer (varsayılan renk beyaz).</summary>
+    private void DrawCenteredText(Graphics g, string text, Font font, float y, Brush? brush = null)
     {
         SizeF size = g.MeasureString(text, font);
         float x = (_game.Width - size.Width) / 2;
         g.DrawString(text, font, Brushes.Black, x + 2, y + 2);
-        g.DrawString(text, font, Brushes.White, x, y);
+        g.DrawString(text, font, brush ?? Brushes.White, x, y);
     }
 
     #endregion
