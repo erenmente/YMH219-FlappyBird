@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FlappyBird</RootNamespace>
+    <AssemblyName>FlappyBird</AssemblyName>
+
+    <!-- .NET 8 yoksa makinedeki daha yeni .NET sürümüyle (9, 10 ...) çalışabilsin -->
+    <RollForward>LatestMajor</RollForward>
+
+    <!-- Windows dışı sistemlerde (macOS) de derleme kontrolü yapılabilsin -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+
+</Project>
